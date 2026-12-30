@@ -88,9 +88,10 @@ fn leave_the_review_and_bring_it_back() {
     vista.press("alt+r");
     vista.expect_text("R: Review");
     vista.press("alt+2");
-    vista.expect_text("2: Commit");
+    vista.expect_text("[x] Changes");
     vista.press("alt+r");
-    vista.expect_text("R: Review");
+    // Not "R: Review": the footer says that while Commit still shows.
+    vista.expect_text("Review · 3 files");
     // Double-click opens a file's diff.
     let (row, col) = vista.expect_text_in("d.txt", 0..40).position();
     vista.double_click(col + 1, row);
