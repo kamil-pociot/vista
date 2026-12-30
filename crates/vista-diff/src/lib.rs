@@ -70,16 +70,16 @@ pub fn line_markers(old: &str, new: &str) -> Markers {
         match *op {
             DiffOp::Equal { .. } => {}
             DiffOp::Insert { new_index, new_len, .. } => {
-                for i in new_index..(new_index + new_len).min(n) {
-                    m.lines[i] = LineMark::Added;
+                for mark in m.lines.iter_mut().skip(new_index).take(new_len) {
+                    *mark = LineMark::Added;
                 }
             }
             DiffOp::Delete { new_index, .. } => {
                 m.deleted_before[new_index.min(n)] = true;
             }
             DiffOp::Replace { new_index, new_len, .. } => {
-                for i in new_index..(new_index + new_len).min(n) {
-                    m.lines[i] = LineMark::Modified;
+                for mark in m.lines.iter_mut().skip(new_index).take(new_len) {
+                    *mark = LineMark::Modified;
                 }
             }
         }
