@@ -35,4 +35,5 @@ nvim = "nvim"
 - `vista-nvim` (RPC client, grid model, `open_diff.lua`, `close_diff.lua`), `vista-tui/src/editor.rs`.
 - Unit: grid model fed recorded `redraw` events, key notation, a real Neovim round trip.
 - Unit: reading `nvim --version` (0.10 or newer counts as available).
+- Neovim 0.13 removed the `BufModifiedSet` event; unsaved markers come from `OptionSet modified` there.
 - E2e (skipped without Neovim 0.10+; CI installs it from Neovim's release, as Ubuntu's apt package is too old): `e2e_m3_editor.rs` (edit, save, colour flips to modified, unsaved marker, quit confirmation, theme sync, `$EDITOR` fallback), `e2e_r1_diff_edit.rs` (diff mode, opening line, alignment rows, wrap and collapse sync).

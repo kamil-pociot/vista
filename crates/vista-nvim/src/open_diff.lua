@@ -16,10 +16,12 @@ vim.o.showtabline = 0
 -- vista aligns the sides itself (below), wrapped lines included; Neovim's
 -- filler can't account for wrapping, so it's off while the diff is open.
 vim.g.vista_dip = vim.o.diffopt
-vim.opt.diffopt:remove('filler')
 -- linematch adds Neovim's filler regardless; vista's pairing still uses it
--- (from the saved diffopt).
-vim.o.diffopt = vim.o.diffopt:gsub(',?linematch:%d+', '')
+-- (from the saved diffopt). Filtered by hand: in Neovim 0.13
+-- `vim.opt.diffopt:remove('filler')` silently does nothing.
+vim.o.diffopt = table.concat(vim.tbl_filter(function(part)
+  return part ~= 'filler' and not vim.startswith(part, 'linematch:')
+end, vim.split(vim.o.diffopt, ',')), ',')
 
 vim.cmd.tabedit(vim.fn.fnameescape(p))
 vim.t.vista_diff = true
@@ -87,6 +89,9 @@ end
 -- padding rows above line l, h[l] = rows of line l.
 local layout = {}
 
+-- `vim.diff` was renamed in Neovim 0.12.
+local text_diff = vim.text and vim.text.diff or vim.diff
+
 local function realign()
   if not (vim.api.nvim_win_is_valid(work) and vim.api.nvim_win_is_valid(head_win)) then return end
   for _, b in ipairs({ buf, work_buf }) do
@@ -94,7 +99,7 @@ local function realign()
   end
   local a = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
   local b = vim.api.nvim_buf_get_lines(work_buf, 0, -1, false)
-  local hunks = vim.diff(table.concat(a, '\n') .. '\n', table.concat(b, '\n') .. '\n', diff_opts())
+  local hunks = text_diff(table.concat(a, '\n') .. '\n', table.concat(b, '\n') .. '\n', diff_opts())
   local side = {
     [buf] = { win = head_win, n = #a, pads = {} },
     [work_buf] = { win = work, n = #b, pads = {} },

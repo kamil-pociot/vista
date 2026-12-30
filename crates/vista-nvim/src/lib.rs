@@ -73,11 +73,17 @@ pub struct HlSpec {
 
 const TIMEOUT: Duration = Duration::from_secs(10);
 
+/// Neovim 0.13 removed BufModifiedSet for `OptionSet modified`, which has no
+/// `<afile>` but runs with the changed buffer current.
 const AUTOCMDS: &str = r#"
 augroup vista
   autocmd!
   autocmd BufWritePost * call rpcnotify(0, 'vista_written', expand('<afile>:p'))
-  autocmd BufModifiedSet * call rpcnotify(0, 'vista_modified', expand('<afile>:p'), &modified)
+  if exists('##BufModifiedSet')
+    autocmd BufModifiedSet * call rpcnotify(0, 'vista_modified', expand('<afile>:p'), &modified)
+  else
+    autocmd OptionSet modified call rpcnotify(0, 'vista_modified', expand('%:p'), &modified)
+  endif
   autocmd OptionSet wrap call rpcnotify(0, 'vista_wrap', expand('%:p'), &l:wrap ? v:true : v:false, get(t:, 'vista_diff', v:false) ? v:true : v:false)
 augroup END
 "#;
